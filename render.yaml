@@ -1,25 +1,29 @@
-services:
+# ==============================================================================
+# RENDER BLUEPRINT (render.yaml) - PROYECTO PIEDRA AZUL
+# Documentacion oficial: https://render.com/docs/blueprint-spec
+# ==============================================================================
+
+databases:
   # ----------------------------------------------------------------------------
-  # 1. Base de datos PostgreSQL para la aplicacion
+  # 1. Base de datos PostgreSQL administrada para la aplicacion
   # ----------------------------------------------------------------------------
-  - type: postgres
-    name: piedrazul-db
-    plan: free
-    region: ohio
+  - name: piedrazul-db
     databaseName: piedrazuldb
     user: piedrazul_admin
+    plan: free
+    region: ohio
 
+services:
   # ----------------------------------------------------------------------------
-  # 2. Backend Spring Boot (Java 21 / Web Service Docker)
+  # 2. Backend Spring Boot (Web Service Docker)
   # ----------------------------------------------------------------------------
   - type: web
     name: piedrazul-backend
-    env: docker
+    runtime: docker
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
     plan: free
     region: ohio
-    healthCheckPath: /actuator/health
     envVars:
       - key: PORT
         value: 8080
@@ -51,12 +55,12 @@ services:
   # ----------------------------------------------------------------------------
   - type: web
     name: piedrazul-frontend
-    env: static
+    runtime: static
     rootDir: frontend
     plan: free
     region: ohio
     buildCommand: npm install && npm run build
-    staticPublishPath: ./dist
+    staticPublishPath: dist
     routes:
       - type: rewrite
         source: /*

@@ -1,0 +1,79 @@
+# ==============================================================================
+# RENDER BLUEPRINT (render.yaml) - PROYECTO PIEDRA AZUL
+# Documentacion oficial: https://render.com/docs/blueprint-spec
+# ==============================================================================
+
+databases:
+  # ----------------------------------------------------------------------------
+  # 1. Base de datos PostgreSQL administrada para la aplicacion
+  # ----------------------------------------------------------------------------
+  - name: piedrazul-db
+    databaseName: piedrazuldb
+    user: piedrazul_admin
+    plan: free
+    region: ohio
+
+services:
+  # ----------------------------------------------------------------------------
+  # 2. Backend Spring Boot (Web Service Docker)
+  # ----------------------------------------------------------------------------
+  - type: web
+    name: piedrazul-backend
+    runtime: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    plan: free
+    region: ohio
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: piedrazul-db
+          property: connectionString
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: update
+      - key: SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA
+        value: piedrazul
+      - key: APP_CORS_ALLOWED_ORIGINS
+        value: "https://piedrazul-frontend.onrender.com,http://localhost:3000"
+      - key: KEYCLOAK_REALM
+        value: piedrazul
+      - key: KEYCLOAK_ISSUER_URI
+        sync: false
+      - key: KEYCLOAK_JWK_SET_URI
+        sync: false
+      - key: KEYCLOAK_ADMIN_URL
+        sync: false
+      - key: KEYCLOAK_ADMIN_CLIENT_ID
+        value: piedrazul-backend
+      - key: KEYCLOAK_ADMIN_CLIENT_SECRET
+        sync: false
+
+  # ----------------------------------------------------------------------------
+  # 3. Frontend Vue 3 (Static Site)
+  # ----------------------------------------------------------------------------
+  - type: web
+    name: piedrazul-frontend
+    runtime: static
+    rootDir: frontend
+    plan: free
+    region: ohio
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: piedrazul-backend
+          property: host
+      - key: VITE_KEYCLOAK_URL
+        sync: false
+      - key: VITE_KEYCLOAK_REALM
+        value: piedrazul
+      - key: VITE_KEYCLOAK_CLIENT_ID
+        value: piedrazul-frontend

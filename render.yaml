@@ -50,29 +50,31 @@ services:
       - key: KEYCLOAK_ADMIN_CLIENT_SECRET
         sync: false
 
-  # ----------------------------------------------------------------------------
   # 3. Frontend Vue 3 (Static Site)
-  # ----------------------------------------------------------------------------
   - type: web
     name: piedrazul-frontend
     runtime: static
     rootDir: frontend
-    plan: free
     buildCommand: npm install && npm run build
     staticPublishPath: dist
+
     routes:
       - type: rewrite
         source: /*
         destination: /index.html
+
     envVars:
       - key: VITE_API_BASE_URL
         fromService:
           type: web
           name: piedrazul-backend
           property: host
+
       - key: VITE_KEYCLOAK_URL
         sync: false
+
       - key: VITE_KEYCLOAK_REALM
         value: piedrazul
+
       - key: VITE_KEYCLOAK_CLIENT_ID
         value: piedrazul-frontend

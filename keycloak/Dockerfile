@@ -1,8 +1,7 @@
 FROM quay.io/keycloak/keycloak:26.4 AS builder
 
 ENV KC_DB=postgres
-ENV KC_HTTP_ENABLED=true
-ENV KC_PROXY_HEADERS=xforwarded
+ENV KC_CACHE=local
 
 COPY ./piedrazul-realm.json /opt/keycloak/data/import/piedrazul-realm.json
 
